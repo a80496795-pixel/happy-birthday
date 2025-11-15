@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Поздравление папе</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background: #0a0a2a;
+            overflow: hidden;
+            font-family: 'Pacifico', cursive;
+        }
+        
+        canvas {
+            display: block;
+        }
+        
+        #message {
+            position: absolute;
+            top: 40%;
+            width: 100%;
+            text-align: center;
+            font-size: 64px;
+            color: #F5F5DC;
+        }
+        
+        #startBtn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 36px;
+            padding: 20px 40px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="matrix"></canvas>
+    <div id="message"></div>
+    <button id="startBtn">Нажми, чтобы начать 🎉</button>
+    <audio id="music" src="happy-birthday-220024.mp3"></audio>
+
+    <script>
+        const canvas = document.getElementById("matrix");
+        const ctx = canvas.getContext("2d");
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+
+        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        const fontSize = 20;
+        const columns = Math.floor(canvas.width / fontSize);
+        const drops = [];
+        for (let x = 0; x < columns; x++) drops[x] = Math.random() * canvas.height;
+
+
+        const steps = ["1", "2", "3", "Happy Birthday to You", "41+", "15.11.1984", "Папа,",
+            "поздравляю",
+            "тебя",
+            "с Днём Рождения!",
+            "Ты самый лучший,",
+            "добрый и сильный.",
+            "Спасибо за всё!",
+            "Мы тебя очень любим ❤️"
+        ];
+        let currentStep = 0;
+        let currentText = "";
+        let textIndex = 0;
+        const messageDiv = document.getElementById("message");
+
+        let showHeart = false;
+        let heartIndex = 0;
+
+        function generateHeartPoints() {
+            const points = [];
+            const scale = 15;
+            for (let t = -Math.PI; t < Math.PI; t += 0.05) {
+                const x = scale * 16 * Math.pow(Math.sin(t), 3);
+                const y = -scale * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                points.push({
+                    x: x + canvas.width / 2,
+                    y: y + canvas.height / 1.5
+                });
+            }
+            return points;
+        }
+        const heartPoints = generateHeartPoints();
+
+
+        function draw() {
+            ctx.fillStyle = "rgba(10,10,42,0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#00BFFF";
+            ctx.font = fontSize + "px monospace";
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                ctx.fillText(text, i * fontSize, drops[i]);
+                drops[i] += fontSize;
+                if (drops[i] > canvas.height && Math.random() > 0.975) drops[i] = 0;
+
+                if (showHeart && heartIndex < heartPoints.length) {
+                    for (let j = 0; j < 5 && heartIndex < heartPoints.length; j++, heartIndex++) {
+                        ctx.fillText(letters.charAt(Math.floor(Math.random() * letters.length)),
+                            heartPoints[heartIndex].x, heartPoints[heartIndex].y);
+                    }
+                }
+            }
+        }
+
+
+        function scanText() {
+            if (currentStep >= steps.length) {
+                showHeart = true;
+                return;
+            }
+            const fullText = steps[currentStep];
+            if (textIndex < fullText.length) {
+                currentText += fullText[textIndex];
+                textIndex++;
+                messageDiv.textContent = currentText;
+                setTimeout(scanText, 200);
+            } else {
+                setTimeout(() => {
+                    currentStep++;
+                    currentText = "";
+                    textIndex = 0;
+                    scanText();
+                }, 800);
+            }
+        }
+
+        function animate() {
+            draw();
+            requestAnimationFrame(animate);
+        }
+
+
+        document.getElementById("startBtn").addEventListener("click", () => {
+            document.getElementById("startBtn").style.display = "none";
+            animate();
+            setTimeout(scanText, 500);
+            document.getElementById("music").play();
+        });
+
+        window.addEventListener("resize", () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+
+</body>
+
+</html>
